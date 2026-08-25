@@ -215,6 +215,26 @@ export default function App() {
               {/* In-Page Results Display */}
               {currentAnalysis && (
                 <div className="space-y-6 animate-fadeIn">
+                  {/* Prominent Active Headline Card */}
+                  <div className="p-5 rounded-3xl bg-white border border-indigo-200 shadow-md flex items-start space-x-4">
+                    <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0 shadow-2xs">
+                      <Zap className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 flex items-center space-x-1">
+                          <span>🎯 Target Headline Currently Under Evaluation:</span>
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-500">
+                          {currentAnalysis.headline.split(' ').length} words
+                        </span>
+                      </div>
+                      <p className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                        "{currentAnalysis.headline}"
+                      </p>
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold text-slate-900 flex items-center space-x-2">
                       <Zap className="w-4 h-4 text-indigo-600" />

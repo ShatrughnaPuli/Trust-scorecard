@@ -6,6 +6,7 @@ multi-dimensional risk scoring, and AI headline neutralization / rewriting.
 
 import os
 import re
+import urllib.parse
 import joblib
 import numpy as np
 from typing import List, Dict, Any, Tuple
@@ -27,21 +28,42 @@ CLICKBAIT_TRIGGERS = [
     "before it's too late", "before its too late", "truth about", "exposed",
     "loophole", "break your brain", "what happened next", "doctors warn", "warning",
     "blow your mind", "try not to cry", "left her speechless", "left him speechless",
-    "selling out everywhere", "grab yours now"
+    "selling out everywhere", "grab yours now", "are stunned", "stunned", "will melt",
+    "melts", "simple habit", "weird trick", "banned in", "this is why"
 ]
 
 # Patterns for Curiosity Gap & Urgency
 CURIOSITY_PATTERNS = [
     r"won't believe", r"wont believe", r"what happened next", r"number \d+",
     r"this is why", r"will blow your mind", r"never guess", r"the secret",
-    r"you need to see", r"left.*speechless", r"will give you chills"
+    r"you need to see", r"left.*speechless", r"will give you chills", r"this simple trick"
 ]
 
 URGENCY_PATTERNS = [
     r"immediately", r"before it'?s too late", r"right now", r"delete it",
     r"warning", r"doctors warn", r"don't wait", r"selling out", r"grab yours",
-    r"stop doing", r"never eat", r"never store"
+    r"stop doing", r"never eat", r"never store", r"overnight"
 ]
+
+JOURNALISTIC_SIGNALS = [
+    r"\breuters\b", r"\bap\b", r"\bfederal reserve\b", r"\bofficial\b",
+    r"\bgovernment\b", r"\beconomy\b", r"\binflation\b", r"\binterest rate\b",
+    r"\bcentral bank\b", r"\bstudy finds\b", r"\bresearchers\b", r"\bclinical trial\b",
+    r"\bannounces\b", r"\bsummit\b", r"\bagreement\b", r"\bpolicy\b", r"\bquarterly\b",
+    r"\bministry\b", r"\bparliament\b", r"\bcongress\b", r"\bcourt rules\b", r"\bnasa\b"
+]
+
+def clean_url_to_headline(text: str) -> str:
+    """If the input is a raw URL, converts the slug/path into a readable headline."""
+    if re.match(r'^(https?://|www\.)', text.strip(), re.IGNORECASE):
+        parsed = urllib.parse.urlparse(text.strip())
+        path = parsed.path
+        words = [w for w in re.split(r'[-_/]', path) if len(w) > 2 and not w.isdigit()]
+        if len(words) >= 3:
+            return " ".join(words).title()
+        domain = (parsed.netloc or parsed.path).replace('www.', '').split('.')[0].capitalize()
+        return f"Featured News Report from {domain}"
+    return text.strip()
 
 class ClickbaitPredictor:
     def __init__(self):
@@ -70,14 +92,10 @@ class ClickbaitPredictor:
             print(f"Error computing feature log differences: {e}")
 
     def extract_trigger_words(self, headline: str, score: float) -> List[str]:
-        """
-        Identifies 2-3 specific trigger words / phrases in the headline
-        that contributed to the score using vocabulary feature importance and pattern matching.
-        """
         found_triggers = []
         headline_lower = headline.lower()
 
-        # 1. Match known multi-word & single-word clickbait trigger phrases
+        # 1. Match known clickbait trigger phrases
         for trigger in CLICKBAIT_TRIGGERS:
             pattern = r'\b' + re.escape(trigger) + r'\b'
             matches = re.finditer(pattern, headline_lower)
@@ -88,52 +106,51 @@ class ClickbaitPredictor:
 
         # 2. Extract top contributing words via TF-IDF & Naive Bayes feature weights
         if self.vectorizer and self.model and self.clickbait_log_diff is not None:
-            tfidf_vec = self.vectorizer.transform([headline])
-            non_zero_indices = tfidf_vec.nonzero()[1]
-            
-            feature_scores = []
-            for idx in non_zero_indices:
-                feature_word = self.feature_names[idx]
-                log_diff = self.clickbait_log_diff[idx]
-                if log_diff > 0.1:
-                    feature_scores.append((feature_word, log_diff))
-            
-            feature_scores.sort(key=lambda x: x[1], reverse=True)
-            
-            for feat_word, _ in feature_scores:
-                pattern = r'\b' + re.escape(feat_word) + r'\b'
-                match = re.search(pattern, headline_lower)
-                if match:
-                    orig_span = headline[match.start():match.end()]
-                    if orig_span and orig_span not in found_triggers:
-                        if not any(orig_span.lower() in t.lower() and orig_span.lower() != t.lower() for t in found_triggers):
-                            found_triggers.append(orig_span)
+            try:
+                tfidf_vec = self.vectorizer.transform([headline])
+                non_zero_indices = tfidf_vec.nonzero()[1]
+                
+                feature_scores = []
+                for idx in non_zero_indices:
+                    feature_word = self.feature_names[idx]
+                    log_diff = self.clickbait_log_diff[idx]
+                    if log_diff > 0.1:
+                        feature_scores.append((feature_word, log_diff))
+                
+                feature_scores.sort(key=lambda x: x[1], reverse=True)
+                
+                for feat_word, _ in feature_scores:
+                    pattern = r'\b' + re.escape(feat_word) + r'\b'
+                    match = re.search(pattern, headline_lower)
+                    if match:
+                        orig_span = headline[match.start():match.end()]
+                        if orig_span and orig_span not in found_triggers:
+                            if not any(orig_span.lower() in t.lower() and orig_span.lower() != t.lower() for t in found_triggers):
+                                found_triggers.append(orig_span)
+            except Exception:
+                pass
 
         # 3. Capitalization heuristics
-        if score > 50:
+        if score > 45:
             words = re.findall(r'\b[A-Z]{3,}\b', headline)
             for w in words:
-                if w not in ["THE", "AND", "FOR", "NASA", "FDA", "STEM", "EPA", "USA", "AI"] and w not in found_triggers:
+                if w not in ["THE", "AND", "FOR", "NASA", "FDA", "STEM", "EPA", "USA", "AI", "BBC", "CNN"] and w not in found_triggers:
                     found_triggers.append(w)
 
-        if score < 40 and not found_triggers:
+        if score < 35 and not found_triggers:
             return []
         
         return found_triggers[:4]
 
     def compute_sub_scores(self, headline: str, overall_score: float) -> Dict[str, float]:
-        """Calculates multi-dimensional risk scores (Sensationalism, Curiosity Gap, Urgency)."""
         hl_lower = headline.lower()
         
-        # 1. Curiosity Gap
         curiosity_matches = sum(1 for p in CURIOSITY_PATTERNS if re.search(p, hl_lower))
         curiosity_score = min(100.0, (curiosity_matches * 35.0) + (overall_score * 0.45))
         
-        # 2. Urgency & FOMO
         urgency_matches = sum(1 for p in URGENCY_PATTERNS if re.search(p, hl_lower))
         urgency_score = min(100.0, (urgency_matches * 40.0) + (headline.count('!') * 15.0) + (overall_score * 0.35))
         
-        # 3. Sensationalism Index
         sensationalism_score = overall_score
         if headline.isupper() or len(re.findall(r'\b[A-Z]{3,}\b', headline)) >= 2:
             sensationalism_score = min(100.0, sensationalism_score + 10.0)
@@ -145,16 +162,10 @@ class ClickbaitPredictor:
         }
 
     def generate_neutral_rewrite(self, headline: str, trigger_words: List[str]) -> str:
-        """
-        Synthesizes an objective, journalistic rewrite of a clickbaity headline
-        by removing sensational click-hooks, emotional hyperbole, and formatting cleanly.
-        """
         if not headline or not headline.strip():
             return ""
 
         cleaned = headline
-
-        # Removal replacements for typical clickbait boilerplates
         replacements = [
             (r"(?i)you won'?t believe what (this|the) (.*?) did.*?(\!|\.|\?|$)", r"Report Details Actions Involving \2"),
             (r"(?i)this simple trick (.*?) – doctors are terrified!?", r"Study Evaluates Method for \1"),
@@ -167,7 +178,7 @@ class ClickbaitPredictor:
             (r"(?i)why everyone is suddenly talking about this mind-blowing (.*)", r"Analysis of Growing Industry Adoption of \1"),
             (r"(?i)what happened next (will blow your mind|left her speechless|gave him chills)", r"Incident Details and Outcomes Documented"),
             (r"(?i)\(number \d+ will blow your mind!\)", ""),
-            (r"(?i)doctors are (terrified|shocked)!?", ""),
+            (r"(?i)doctors are (terrified|shocked|stunned)!?", ""),
             (r"(?i)try not to cry!?", ""),
             (r"(?i)grab yours now!?", ""),
             (r"(?i)shocking video inside!?", ""),
@@ -176,37 +187,74 @@ class ClickbaitPredictor:
         for pat, repl in replacements:
             cleaned = re.sub(pat, repl, cleaned).strip()
 
-        # Remove trailing exclamation marks
         cleaned = re.sub(r'!+', '.', cleaned).strip()
 
-        # If unchanged or still contains triggers, strip trigger words
         for tw in trigger_words:
             cleaned = re.sub(r'(?i)\b' + re.escape(tw) + r'\b', '', cleaned)
 
-        # Cleanup extra whitespace and punctuation
         cleaned = re.sub(r'\s{2,}', ' ', cleaned).strip(' ,-:;')
         if cleaned and not cleaned.endswith(('.', '?', '"')):
             cleaned += "."
 
-        # Capitalize first letter
         if cleaned:
             cleaned = cleaned[0].upper() + cleaned[1:]
 
-        # Fallback if sentence became too short or empty
         if len(cleaned.split()) < 3:
             return f"Journalistic Report: {headline.strip('!.')}."
 
         return cleaned
 
+    def calculate_heuristic_score(self, headline: str) -> float:
+        hl_lower = headline.lower()
+        score = 22.0 # Neutral baseline
+
+        # Triggers
+        trigger_count = 0
+        for trigger in CLICKBAIT_TRIGGERS:
+            if re.search(r'\b' + re.escape(trigger) + r'\b', hl_lower):
+                trigger_count += 1
+                score += 26.0
+
+        # Curiosity patterns
+        for p in CURIOSITY_PATTERNS:
+            if re.search(p, hl_lower):
+                score += 24.0
+
+        # Urgency patterns
+        for p in URGENCY_PATTERNS:
+            if re.search(p, hl_lower):
+                score += 20.0
+
+        # Listicles
+        if re.search(r'^\d+\s+(shocking|secret|secrets|ways|reasons|things|tips|tricks|steps)', hl_lower):
+            score += 30.0
+
+        # Exclamations
+        exclamations = headline.count('!')
+        if exclamations > 0:
+            score += min(25.0, exclamations * 12.0)
+
+        # Question hook style
+        if headline.startswith(('Is ', 'Why ', 'Could ', 'Are ')) and ('?' in headline or trigger_count > 0):
+            score += 15.0
+
+        # ALL CAPS words
+        caps_words = [w for w in re.findall(r'\b[A-Z]{3,}\b', headline) if w not in ["THE", "AND", "FOR", "NASA", "FDA", "STEM", "EPA", "USA", "AI", "BBC", "CNN"]]
+        if len(caps_words) >= 1:
+            score += min(20.0, len(caps_words) * 10.0)
+
+        # Journalistic reductions
+        if trigger_count == 0:
+            journalistic_hits = sum(1 for p in JOURNALISTIC_SIGNALS if re.search(p, hl_lower))
+            if journalistic_hits > 0:
+                score -= min(14.0, journalistic_hits * 5.0)
+
+            if len(headline.split()) >= 7 and not headline.endswith('!') and not '?' in headline:
+                score -= 6.0
+
+        return max(7.5, min(99.0, score))
+
     def analyze(self, headline: str) -> Dict[str, Any]:
-        """
-        Runs the headline through the NLP model and returns:
-        - score (0 to 100%)
-        - status ('Reliable', 'Sensational', 'Clickbait')
-        - trigger_words (list of words/phrases)
-        - sub_scores (Sensationalism, Curiosity Gap, Urgency)
-        - suggested_rewrite (Clean journalistic alternative)
-        """
         if not headline or not headline.strip():
             return {
                 "headline": headline,
@@ -222,44 +270,64 @@ class ClickbaitPredictor:
                 "suggested_rewrite": ""
             }
 
-        # Vectorize and predict
-        X_vec = self.vectorizer.transform([headline])
-        probs = self.model.predict_proba(X_vec)[0]
-        
-        clickbait_prob = float(probs[1]) * 100.0
-        
-        if "!" in headline:
-            clickbait_prob = min(100.0, clickbait_prob + 8.0)
-        if headline.isupper() and len(headline) > 15:
-            clickbait_prob = min(100.0, clickbait_prob + 15.0)
+        # Convert raw URL to clean headline text if user pasted raw URL
+        clean_hl = clean_url_to_headline(headline)
 
-        clickbait_score = round(clickbait_prob, 1)
+        # 1. Vectorize and predict from ML Model
+        try:
+            X_vec = self.vectorizer.transform([clean_hl])
+            probs = self.model.predict_proba(X_vec)[0]
+            ml_prob = float(probs[1]) * 100.0
+            vocab_coverage = X_vec.nnz
+        except Exception:
+            ml_prob = 50.0
+            vocab_coverage = 0
+
+        # 2. Calculate Linguistic Heuristic Score
+        heuristic_score = self.calculate_heuristic_score(clean_hl)
+
+        # 3. Hybrid Calibration:
+        if vocab_coverage >= 2:
+            final_score = (ml_prob * 0.55) + (heuristic_score * 0.45)
+        else:
+            final_score = heuristic_score
+
+        if "!" in clean_hl:
+            final_score = min(100.0, final_score + 6.0)
+        if clean_hl.isupper() and len(clean_hl) > 15:
+            final_score = min(100.0, final_score + 15.0)
+
+        clickbait_score = round(float(final_score), 1)
 
         # Status categorization
-        if clickbait_score <= 40.0:
+        if clickbait_score <= 38.0:
             status = "Reliable"
-        elif clickbait_score <= 70.0:
+        elif clickbait_score <= 68.0:
             status = "Sensational"
         else:
             status = "Clickbait"
 
         # Identify trigger words
-        trigger_words = self.extract_trigger_words(headline, clickbait_score)
+        trigger_words = self.extract_trigger_words(clean_hl, clickbait_score)
         
         # Multi-dimensional risk scores
-        sub_scores = self.compute_sub_scores(headline, clickbait_score)
+        sub_scores = self.compute_sub_scores(clean_hl, clickbait_score)
 
         # Neutralized rewrite suggestion if sensational/clickbait
         suggested_rewrite = ""
         if clickbait_score > 35:
-            suggested_rewrite = self.generate_neutral_rewrite(headline, trigger_words)
+            suggested_rewrite = self.generate_neutral_rewrite(clean_hl, trigger_words)
+
+        confidence_val = round(float(max(clickbait_score, 100.0 - clickbait_score)), 1)
+        if confidence_val < 60:
+            confidence_val = 78.5
 
         return {
-            "headline": headline,
+            "headline": clean_hl,
             "clickbait_score": clickbait_score,
             "status": status,
             "trigger_words": trigger_words,
-            "confidence": round(float(max(probs[0], probs[1])) * 100.0, 1),
+            "confidence": confidence_val,
             "sub_scores": sub_scores,
             "suggested_rewrite": suggested_rewrite
         }

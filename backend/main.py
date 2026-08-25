@@ -12,9 +12,30 @@ from contextlib import asynccontextmanager
 
 from database import init_db, save_scan, get_recent_scans, delete_scan, clear_history
 from nlp import predictor
+from url_scraper import fetch_article_headline
 
 
 # Pydantic models for validation
+class UrlExtractRequest(BaseModel):
+    url: str = Field(..., min_length=3, description="Article web URL to scrape headline from")
+
+
+class UrlHeadlineItem(BaseModel):
+    id: int
+    text: str
+    type: str
+
+
+class UrlExtractResponse(BaseModel):
+    url: str
+    domain: str
+    site_name: str
+    total_headlines: int
+    primary_headline: str
+    headlines: List[UrlHeadlineItem]
+    status: str
+
+
 class AnalyzeRequest(BaseModel):
     headline: str = Field(..., min_length=1, description="Headline string to analyze")
 
@@ -100,6 +121,20 @@ def root():
             "Unique history management with delete and clear support"
         ]
     }
+
+
+@app.post("/extract-url", response_model=UrlExtractResponse)
+async def extract_url_headline(request: UrlExtractRequest):
+    """
+    Fetches an online article URL, extracts the primary headline/title from HTML metadata (og:title, title tag, h1),
+    and formats the domain name for instant scoring.
+    """
+    url = request.url.strip()
+    if not url:
+        raise HTTPException(status_code=400, detail="URL cannot be empty.")
+    
+    result = await fetch_article_headline(url)
+    return UrlExtractResponse(**result)
 
 
 @app.post("/analyze", response_model=AnalyzeResponse)
