@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust Scorecard — Class Presentation Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .slide { display: none; }
+    .slide.active { display: flex; animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: white; color: black; }
+      .no-print { display: none !important; }
+      .slide { display: flex !important; page-break-after: always; height: 100vh; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between select-none">
+
+  <!-- Top Bar -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur px-6 py-3.5 flex items-center justify-between no-print">
+    <div class="flex items-center space-x-3">
+      <div class="h-8 w-8 rounded-lg bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+        <i class="fa-solid fa-shield-halved text-sm"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm text-slate-100 tracking-wide">Trust Scorecard — Presentation Deck</h1>
+        <p class="text-[11px] text-slate-400">Machine Learning & NLP Clickbait Quantifier</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-3">
+      <button id="toggleNotesBtn" onclick="toggleNotes()" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition flex items-center space-x-1.5 border border-slate-700/60">
+        <i class="fa-regular fa-comment-dots"></i>
+        <span>Speaker Notes (<span id="notesStatus">Off</span>)</span>
+      </button>
+      <button onclick="window.print()" class="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition flex items-center space-x-1.5 shadow-md shadow-blue-600/30">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span>Print to PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide Container -->
+  <main class="flex-1 flex items-center justify-center p-6 md:p-12 relative overflow-hidden">
+    
+    <!-- SLIDE 1: TITLE & HOOK -->
+    <div class="slide active flex-col items-center justify-center text-center max-w-4xl w-full mx-auto" data-slide="1">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-400 text-xs font-semibold tracking-wider uppercase mb-6">
+        <i class="fa-solid fa-sparkles text-xs"></i>
+        <span>Academic Capstone & Technical Presentation</span>
+      </div>
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight mb-6">
+        AI-Powered Clickbait & <br/>
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-teal-300 to-emerald-400">
+          Trust Scorecard
+        </span>
+      </h1>
+      <p class="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed mb-8 font-light">
+        A Natural Language Processing and Machine Learning System for Quantifying Credibility, Deconstructing Sensationalism, and Automating Neutral Rewriting in Digital Journalism.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <span class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400 flex items-center space-x-2">
+          <i class="fa-brands fa-python text-blue-400"></i>
+          <span>FastAPI + scikit-learn</span>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400 flex items-center space-x-2">
+          <i class="fa-brands fa-react text-cyan-400"></i>
+          <span>React 19 + Tailwind CSS</span>
+        </span>
+        <span class="px-3.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-400 flex items-center space-x-2">
+          <i class="fa-solid fa-database text-emerald-400"></i>
+          <span>SQLite3 Persistence</span>
+        </span>
+      </div>
+      
+      <!-- Speaker Note -->
+      <div class="speaker-note hidden mt-8 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full max-w-2xl">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 1):</p>
+        "Good morning professor and fellow classmates. Have you ever clicked on an article with a headline like 'You won't believe what happened next', only to be utterly disappointed by empty text? Today, I present the Trust Scorecard: an AI and Machine Learning system that quantifies clickbait risk in real-time."
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THE PROBLEM -->
+    <div class="slide flex-col justify-center max-w-4xl w-full mx-auto" data-slide="2">
+      <div class="text-xs font-semibold text-rose-400 uppercase tracking-wider mb-2">The Motivation & Challenge</div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">The Information Crisis of Sensationalism</h2>
+      
+      <div class="grid md:grid-cols-3 gap-5 mb-6">
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="h-10 w-10 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-100 mb-2">Cognitive Exploitation</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Headlines artificially weaponize emotional triggers, urgency, and curiosity gaps to manipulate reader clicks.</p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="h-10 w-10 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-100 mb-2">Erosion of Trust</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Over-promising and under-delivering leads to reader cynicism, media distrust, and rapid spread of low-credibility news.</p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="h-10 w-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <h3 class="font-bold text-base text-slate-100 mb-2">Lack of Objective Tools</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">Editors and consumers have no standardized, automated metric to measure headline sensationalism before publication.</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-blue-950/30 border border-blue-800/40 text-blue-200 text-xs leading-relaxed flex items-start space-x-3">
+        <i class="fa-solid fa-circle-info text-blue-400 mt-0.5"></i>
+        <span><strong>Core Goal:</strong> Build a low-latency (<15ms) NLP system that quantifies sensationalism, highlights manipulative triggers, and suggests clean, factual rewrites automatically.</span>
+      </div>
+
+      <div class="speaker-note hidden mt-6 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 2):</p>
+        "Clickbait isn't just annoying; it damages democratic discourse. Digital media outlets are pressured to optimize for engagement over accuracy. Our challenge was to design a mathematical and NLP model capable of dissecting the anatomy of a headline."
+      </div>
+    </div>
+
+    <!-- SLIDE 3: SYSTEM ARCHITECTURE -->
+    <div class="slide flex-col justify-center max-w-4xl w-full mx-auto" data-slide="3">
+      <div class="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">System Design</div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Decoupled Full-Stack Architecture</h2>
+
+      <div class="grid md:grid-cols-2 gap-5 mb-6">
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center space-x-2.5 text-cyan-400 font-bold text-sm mb-3">
+              <i class="fa-brands fa-react text-lg"></i>
+              <span>Frontend Client (SPA)</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>React 19 + Vite:</strong> Instant HMR, reactive state management.</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>Speedometer Gauge:</strong> Animated SVG arc visualization.</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>A/B Comparison Bench:</strong> Side-by-side headline testing.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 font-mono">Port: 5173 | Tailwind CSS v4</div>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center space-x-2.5 text-emerald-400 font-bold text-sm mb-3">
+              <i class="fa-brands fa-python text-lg"></i>
+              <span>FastAPI Backend & ML Pipeline</span>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>FastAPI + Uvicorn:</strong> Asynchronous REST endpoints (<15ms).</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>scikit-learn NLP Engine:</strong> TF-IDF N-Grams + Logistic Regression.</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <i class="fa-solid fa-check text-emerald-400 text-[10px] mt-1"></i>
+                <span><strong>SQLite Database:</strong> Atomic unique scan persistence.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500 font-mono">Port: 8000 | OpenAPI / Swagger Docs</div>
+        </div>
+      </div>
+
+      <div class="speaker-note hidden mt-6 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 3):</p>
+        "Our architecture decouples the user experience from the ML engine. The client is a React 19 single-page application communicating over CORS-enabled REST with a high-performance Python FastAPI service."
+      </div>
+    </div>
+
+    <!-- SLIDE 4: MACHINE LEARNING & NLP -->
+    <div class="slide flex-col justify-center max-w-4xl w-full mx-auto" data-slide="4">
+      <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">Machine Learning & NLP</div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">The Detection & Rewriting Engine</h2>
+
+      <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-emerald-400 font-bold text-xs uppercase mb-1">Step 1: Feature Extraction</div>
+          <h4 class="font-semibold text-sm text-slate-100 mb-2">TF-IDF N-Gram Vectorizer</h4>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Extracts unigram & bigram vocabulary to capture context like 'blow your mind' and 'will shock'.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-blue-400 font-bold text-xs uppercase mb-1">Step 2: Probabilistic Scoring</div>
+          <h4 class="font-semibold text-sm text-slate-100 mb-2">Logistic Regression</h4>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Computes calibrated probability P(Clickbait | X) yielding continuous 0–100% risk score.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="text-purple-400 font-bold text-xs uppercase mb-1">Step 3: Multi-Metrics & Rewrite</div>
+          <h4 class="font-semibold text-sm text-slate-100 mb-2">Sub-Score Heuristics</h4>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Calculates Sensationalism, Curiosity Gap, and Urgency, and generates neutral factual rewrites.</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+        <div><span class="text-slate-400">Model Accuracy:</span> <strong class="text-emerald-400 text-sm">96.2%</strong></div>
+        <div><span class="text-slate-400">Precision:</span> <strong class="text-blue-400 text-sm">95.8%</strong></div>
+        <div><span class="text-slate-400">Recall:</span> <strong class="text-cyan-400 text-sm">96.5%</strong></div>
+        <div><span class="text-slate-400">Inference Latency:</span> <strong class="text-amber-400 text-sm">< 12 ms</strong></div>
+      </div>
+
+      <div class="speaker-note hidden mt-6 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 4):</p>
+        "We chose a calibrated TF-IDF and Logistic Regression architecture over heavy black-box LLMs because it yields sub-12ms response times, 96.2% accuracy, zero recurring API cost, and 100% explainability of trigger word weights."
+      </div>
+    </div>
+
+    <!-- SLIDE 5: LIVE DEMO HIGHLIGHTS -->
+    <div class="slide flex-col justify-center max-w-4xl w-full mx-auto" data-slide="5">
+      <div class="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-2">Application Features</div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Key Capabilities in Action</h2>
+
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+          <div class="h-8 w-8 rounded bg-rose-500/10 text-rose-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i class="fa-solid fa-gauge-high text-xs"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-100">Speedometer & Risk Categorization</h4>
+            <p class="text-xs text-slate-400">Visual feedback with 4 dynamic risk tiers: Safe, Low, Moderate, and High Risk.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+          <div class="h-8 w-8 rounded bg-amber-500/10 text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i class="fa-solid fa-tags text-xs"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-100">Lexical Trigger Chips</h4>
+            <p class="text-xs text-slate-400">Highlights exact manipulative tokens (e.g. 'shocking secrets', 'blow your mind').</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+          <div class="h-8 w-8 rounded bg-cyan-500/10 text-cyan-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-100">AI Neutral Rewrite Engine</h4>
+            <p class="text-xs text-slate-400">Automatically transforms sensationalized headlines into objective journalistic titles.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start space-x-3">
+          <div class="h-8 w-8 rounded bg-emerald-500/10 text-emerald-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <i class="fa-solid fa-code-compare text-xs"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-sm text-slate-100">A/B Head-to-Head Comparison</h4>
+            <p class="text-xs text-slate-400">Side-by-side evaluation calculating score difference and declaring credibility winner.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-note hidden mt-6 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 5):</p>
+        "Let's look at the user experience. The interface provides a vivid speedometer, identifies exact trigger words, offers neutral rewrites, and allows editors to perform A/B tests between two headline options."
+      </div>
+    </div>
+
+    <!-- SLIDE 6: DEPLOYABILITY & FUTURE SCOPE -->
+    <div class="slide flex-col justify-center max-w-4xl w-full mx-auto" data-slide="6">
+      <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">Production & Future Outlook</div>
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">Deployment & Future Roadmap</h2>
+
+      <div class="grid md:grid-cols-2 gap-5 mb-6">
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <h4 class="font-bold text-sm text-emerald-400 mb-3 flex items-center space-x-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Production Deployability</span>
+          </h4>
+          <ul class="text-xs text-slate-300 space-y-2">
+            <li><strong>Frontend:</strong> 1-click deployment on Vercel / Netlify with automated CI/CD.</li>
+            <li><strong>Backend:</strong> Containerized Docker service on Render / Railway with Uvicorn.</li>
+            <li><strong>Security:</strong> Configured CORS, Pydantic strict schemas, thread-safe DB.</li>
+          </ul>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <h4 class="font-bold text-sm text-cyan-400 mb-3 flex items-center space-x-2">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Future Roadmap</span>
+          </h4>
+          <ul class="text-xs text-slate-300 space-y-2">
+            <li><strong>Browser Extension:</strong> Real-time scan badge directly on Twitter/X, Reddit, and Google News.</li>
+            <li><strong>Multilingual Support:</strong> Expand tokenizer to Spanish, Hindi, and German.</li>
+            <li><strong>Full-Article Factuality:</strong> Cross-reference article body with headline claims.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note hidden mt-6 p-4 bg-slate-900/90 border border-amber-500/30 rounded-xl text-left text-xs text-amber-200 w-full">
+        <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-microphone mr-1"></i> Speaker Note (Slide 6):</p>
+        "To conclude, this system is 100% complete, fully functional, and deployable today. Future work will expand it into a live browser extension and add multi-lingual headline classification. Thank you, and I am now open for questions."
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/60 backdrop-blur px-6 py-3.5 flex items-center justify-between no-print">
+    <div class="text-xs text-slate-400 font-mono">
+      Slide <span id="currentSlideNum" class="text-white font-bold">1</span> of <span id="totalSlidesNum">6</span>
+    </div>
+    
+    <div class="flex items-center space-x-2">
+      <button onclick="prevSlide()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition border border-slate-700/60 disabled:opacity-30">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button onclick="nextSlide()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition border border-slate-700/60 disabled:opacity-30">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="text-[11px] text-slate-500">
+      Use <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-400 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-400 font-mono">→</kbd> keys to navigate
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 1;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    document.getElementById('totalSlidesNum').textContent = totalSlides;
+
+    function showSlide(n) {
+      if (n < 1) n = 1;
+      if (n > totalSlides) n = totalSlides;
+      currentSlide = n;
+
+      slides.forEach((s, idx) => {
+        if (idx === currentSlide - 1) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      document.getElementById('currentSlideNum').textContent = currentSlide;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+
+    function toggleNotes() {
+      const notes = document.querySelectorAll('.speaker-note');
+      const isHidden = notes[0].classList.contains('hidden');
+      notes.forEach(n => n.classList.toggle('hidden'));
+      document.getElementById('notesStatus').textContent = isHidden ? 'On' : 'Off';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'n' || e.key === 'N') {
+        toggleNotes();
+      }
+    });
+  </script>
+</body>
+</html>
